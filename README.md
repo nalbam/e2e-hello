@@ -15,7 +15,11 @@ Todo는 PostgreSQL의 `todos` 테이블에 저장되므로 프로세스 재시�
 | `E2E_HELLO_DB_DATABASE_URL` | 예 | PostgreSQL 연결 URL (`postgres://user:password@host:5432/db`) |
 | `PORT` | 아니오 | 수신 포트, 기본값 `8080` |
 
-`application.yaml`은 dev와 prod에 PostgreSQL 리소스 `e2e-hello-db`(`class: postgres`)를 선언하며, 배포 시 Agent Runway가 리소스 이름 접두어가 붙은 `E2E_HELLO_DB_DATABASE_URL`을 주입합니다. 연결 URL에는 자격 증명이 포함되므로 로그·응답에 출력하지 않으며, 오류는 오류 코드만 기록합니다.
+### Agent Runway 배포 준비
+
+비공개 복제본에서 [`application.example.yaml`](application.example.yaml)을 저장소 루트의 `application.yaml`로 복사하세요. `spec.repository`에 복제본 주소, `spec.name`에 Runway 프로젝트 이름, `spec.owner`에 소유자의 subject ID를 입력합니다. 커밋 전에 완성된 파일을 `application_validate`로 검증하세요. 파이프라인과 리소스는 Runway 프로젝트에서 설정합니다.
+
+EKS에서는 배포할 각 환경에 `e2e-hello-db`라는 PostgreSQL 리소스를 준비하세요. Runway가 `E2E_HELLO_DB_DATABASE_URL`을 주입합니다. 기존 데이터가 있으면 해당 리소스를 재사용하세요. 연결 URL에는 자격 증명이 포함되므로 로그·응답에 출력하지 않으며, 오류는 오류 코드만 기록합니다.
 
 ### 시작 순서와 마이그레이션
 
@@ -135,5 +139,3 @@ docker run --rm -p 8080:8080 -e E2E_HELLO_DB_DATABASE_URL='postgres://...' e2e-h
 ```
 
 Dockerfile은 `npm ci` 후 `npm prune --omit=dev`로 production 의존성(`pg`)을 이미지에 포함합니다.
-
-배포 환경은 `application.yaml`에 dev 환경과 함께 prod 환경(replicas 1)도 선언되어 있으며, 두 환경 모두 `e2e-hello-db` PostgreSQL 리소스를 사용합니다.
